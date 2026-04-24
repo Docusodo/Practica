@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ro">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>CineVerse - Cinema Experience Redefined</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo">🎬 CineVerse</div>
+      <div class="nav-links">
+        <a href="#" data-i18n="nav.home" data-page="home">Acasă</a>
+        <a href="#" data-i18n="nav.schedule" data-page="schedule">Program</a>
+        <a href="#" data-i18n="nav.movies" data-page="movies">Filme</a>
+        <a href="#" data-i18n="nav.prices" data-page="prices">Prețuri</a>
+        <a href="#" data-i18n="nav.contact" data-page="contact">Contact</a>
+        <a href="#" data-i18n="nav.rules" data-page="rules">Regulament</a>
+        <div class="language-switcher">
+          <button class="lang-btn" data-lang="ro">🇷🇴 RO</button>
+          <button class="lang-btn" data-lang="ru">🇷🇺 RU</button>
+        </div>
+        <button class="theme-toggle" id="themeToggleBtn"><i class="fas fa-moon"></i></button>
+      </div>
+      <div class="mobile-menu"><i class="fas fa-bars"></i></div>
+    </div>
+  </nav>
+
+  <main id="app">
+
+    <div id="homePage" class="page active">
+      <div class="container">
+        <div class="carousel-section">
+          <div class="carousel-container">
+            <div class="carousel-slides" id="carouselSlides"></div>
+            <button class="carousel-btn prev" id="prevBtn"><i class="fas fa-chevron-left"></i></button>
+            <button class="carousel-btn next" id="nextBtn"><i class="fas fa-chevron-right"></i></button>
+          </div>
+          <div class="dots" id="dotsContainer"></div>
+        </div>
+
+        <div class="section-header">
+          <h2><i class="fas fa-film"></i> <span data-i18n="home.nowShowing">Acum în cinema</span></h2>
+          <div class="view-toggle">
+            <button class="view-btn active" data-view="grid"><i class="fas fa-th"></i> <span
+                data-i18n="home.grid">Grid</span></button>
+            <button class="view-btn" data-view="list"><i class="fas fa-list"></i> <span
+                data-i18n="home.list">Listă</span></button>
+          </div>
+        </div>
+        <div id="nowShowingContainer" class="movies-grid"></div>
+
+        <div class="section-header">
+          <h2><i class="fas fa-calendar-alt"></i> <span data-i18n="home.comingSoon">În curând</span></h2>
+        </div>
+        <div id="comingSoonSlider" class="coming-soon-container"></div>
+      </div>
+    </div>
+
+
+    <div id="schedulePage" class="page">
+      <div class="container">
+        <div class="schedule-header">
+          <h1><i class="fas fa-calendar-week"></i> <span data-i18n="schedule.title">Programul filmelor</span></h1>
+        </div>
+
+        <div class="date-selector">
+          <button class="date-nav-btn" id="prevDateBtn"><i class="fas fa-chevron-left"></i></button>
+          <div class="dates-container" id="datesContainer"></div>
+          <button class="date-nav-btn" id="nextDateBtn"><i class="fas fa-chevron-right"></i></button>
+        </div>
+
+        <div class="filters-section">
+          <div class="filters-row">
+            <div class="filter-group">
+              <label><i class="fas fa-search"></i> <span data-i18n="schedule.search">Căutare film</span></label>
+              <input type="text" id="searchInput" class="filter-input" placeholder="Caută film...">
+            </div>
+            <div class="filter-group">
+              <label><i class="fas fa-tags"></i> <span data-i18n="schedule.genre">Gen</span></label>
+              <select id="genreFilter" class="filter-select">
+                <option value="all">Toate</option>
+              </select>
+            </div>
+          </div>
+          <div class="filters-row">
+            <div class="filter-group">
+              <label><i class="fas fa-language"></i> <span data-i18n="schedule.language">Limbă</span></label>
+              <select id="languageFilter" class="filter-select">
+                <option value="all">Toate</option>
+                <option value="ro">Română</option>
+                <option value="ru">Rusă</option>
+                <option value="en">Engleză</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label><i class="fas fa-clapperboard"></i> <span data-i18n="schedule.format">Format</span></label>
+              <select id="formatFilter" class="filter-select">
+                <option value="all">Toate</option>
+                <option value="2D">2D</option>
+                <option value="3D">3D</option>
+                <option value="IMAX">IMAX</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label><i class="fas fa-clock"></i> <span data-i18n="schedule.timeRange">Interval orar</span></label>
+              <div class="time-range">
+                <input type="time" id="startTime" value="00:00">
+                <span>-</span>
+                <input type="time" id="endTime" value="23:59">
+              </div>
+            </div>
+          </div>
+          <div class="filters-actions">
+            <button id="resetFiltersBtn" class="reset-btn"><i class="fas fa-undo"></i> <span data-i18n="schedule.reset">Resetează filtre</span></button>
+          </div>
+        </div>
+
+        <div id="scheduleList" class="schedule-list"></div>
+        <div id="noResults" class="no-results" style="display: none;">
+          <i class="fas fa-film"></i>
+          <p data-i18n="schedule.noResults">Nu s-au găsit filme pentru criteriile selectate.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="movieDetailsPage" class="page">
+      <div class="movie-backdrop" id="movieBackdrop">
+        <div class="backdrop-overlay"></div>
+        <div class="container">
+          <button class="back-btn" id="backToHomeBtn">
+            <i class="fas fa-arrow-left"></i> Înapoi
+          </button>
+        </div>
+      </div>
+      
+      <div class="container">
+        <div class="movie-details-grid">
+          <div class="movie-poster-section">
+            <img id="moviePoster" src="" alt="">
+          </div>
+          <div class="movie-info-section">
+            <h1 id="movieTitle"></h1>
+            <div class="movie-original-title" id="movieOriginalTitle"></div>
+            <div class="movie-badges">
+              <span class="badge-year" id="movieYear"></span>
+              <span class="badge-duration" id="movieDuration"></span>
+              <span class="badge-age" id="movieAgeRating"></span>
+            </div>
+            <div class="movie-genres" id="movieGenres"></div>
+            <div class="movie-director">
+              <i class="fas fa-video"></i> <span data-i18n="movie.director">Regizat de</span>: <span id="movieDirector"></span>
+            </div>
+            <div class="movie-synopsis">
+              <h3><i class="fas fa-align-left"></i> <span data-i18n="movie.synopsis">Sinopsis</span></h3>
+              <p id="movieSynopsis"></p>
+              <button class="read-more-btn" id="readMoreBtn">
+                <span data-i18n="movie.readMore">Citește mai mult</span> <i class="fas fa-chevron-down"></i>
+              </button>
+            </div>
+            <div class="movie-trailer">
+              <h3><i class="fab fa-youtube"></i> <span data-i18n="movie.trailer">Trailer</span></h3>
+              <div class="trailer-container" id="trailerContainer">
+                <iframe id="trailerIframe" width="100%" height="315" src="" frameborder="0" allowfullscreen></iframe>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="movie-cast-section">
+          <h3><i class="fas fa-users"></i> <span data-i18n="movie.cast">Distribuție</span></h3>
+          <div class="cast-grid" id="castGrid"></div>
+        </div>
+        
+        <div class="movie-sessions-section">
+          <h3><i class="fas fa-clock"></i> <span data-i18n="movie.sessions">Seansuri disponibile</span></h3>
+          <div class="sessions-grouped" id="sessionsGrouped"></div>
+        </div>
+        
+        <div class="similar-movies-section">
+          <h3><i class="fas fa-film"></i> <span data-i18n="movie.similar">Filme similare</span></h3>
+          <div class="similar-movies-grid" id="similarMoviesGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="pricesPage" class="page">
+      <div class="container">
+        <div class="page-header">
+          <h1><i class="fas fa-ticket-alt"></i> <span data-i18n="prices.title">Prețuri bilete</span></h1>
+        </div>
+        <div class="prices-table-container">
+          <table class="prices-table">
+            <thead>
+              <tr>
+                <th>Categorie</th>
+                <th>2D</th>
+                <th>3D</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span data-i18n="prices.standard">Standard</span></td>
+                <td>120 MDL</td>
+                <td>150 MDL</td>
+              </tr>
+              <tr>
+                <td><span data-i18n="prices.vip">VIP</span></td>
+                <td>200 MDL</td>
+                <td>250 MDL</td>
+              </tr>
+              <tr>
+                <td><span data-i18n="prices.children">Copii (sub 12 ani)</span></td>
+                <td>80 MDL</td>
+                <td>100 MDL</td>
+              </tr>
+              <tr>
+                <td><span data-i18n="prices.students">Studenți</span></td>
+                <td>90 MDL</td>
+                <td>120 MDL</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="prices-note"><i class="fas fa-info-circle"></i> <span data-i18n="prices.note">Prețurile includ TVA. Reduceri disponibile pentru grupuri.</span></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTACT PAGE -->
+    <div id="contactPage" class="page">
+      <div class="container">
+        <div class="page-header">
+          <h1><i class="fas fa-envelope"></i> <span data-i18n="contact.title">Contactează-ne</span></h1>
+        </div>
+        <div class="contact-grid">
+          <div class="contact-info">
+            <div class="contact-card">
+              <i class="fas fa-map-marker-alt"></i>
+              <h3 data-i18n="contact.address">Adresă</h3>
+              <p>Str. Cinematografilor 12, Chișinău</p>
+            </div>
+            <div class="contact-card">
+              <i class="fas fa-phone"></i>
+              <h3 data-i18n="contact.phone">Telefon</h3>
+              <p>📞 +373 22 123 456</p>
+              <p>📞 +373 69 123 456</p>
+            </div>
+            <div class="contact-card">
+              <i class="fas fa-clock"></i>
+              <h3 data-i18n="contact.workingHours">Program de lucru</h3>
+              <p>Luni - Duminică: 10:00 - 22:00</p>
+            </div>
+          </div>
+          <div class="contact-form">
+            <form id="contactForm">
+              <div class="form-group">
+                <input type="text" id="contactName" placeholder="Numele tău" required>
+              </div>
+              <div class="form-group">
+                <input type="email" id="contactEmail" placeholder="Email" required>
+              </div>
+              <div class="form-group">
+                <textarea id="contactMessage" rows="5" placeholder="Mesajul tău" required></textarea>
+              </div>
+              <button type="submit" class="submit-btn"><i class="fas fa-paper-plane"></i> <span data-i18n="contact.send">Trimite mesaj</span></button>
+            </form>
+            <div id="formSuccess" class="form-success" style="display: none;">
+              <i class="fas fa-check-circle"></i>
+              <p data-i18n="contact.success">Mesajul a fost trimis cu succes!</p>
+            </div>
+          </div>
+        </div>
+        <div class="map-container">
+          <iframe 
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2719.234567890123!2d28.8575!3d47.0245!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x40c97c123456789%3A0x123456789abcdef!2sChi%C8%99in%C4%83u!5e0!3m2!1sro!2s!4v1234567890123!5m2!1sro!2s" 
+            width="100%" 
+            height="400" 
+            style="border:0; border-radius: 1rem;" 
+            allowfullscreen="" 
+            loading="lazy">
+          </iframe>
+        </div>
+      </div>
+    </div>
+
+    <div id="rulesPage" class="page">
+      <div class="container">
+        <div class="page-header">
+          <h1><i class="fas fa-gavel"></i> <span data-i18n="rules.title">Regulamentul cinematografului</span></h1>
+        </div>
+        <div class="accordion" id="rulesAccordion">
+          <div class="accordion-item">
+            <div class="accordion-header" data-section="1">
+              <span data-i18n="rules.section1">Programul de funcționare</span>
+              <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="accordion-content">
+              <p>Cinematograful funcționează zilnic între orele 10:00 și 22:00. Ultimul seans începe la ora 21:00. Biletele se pot achiziționa online sau la casa de bilete cu 30 de minute înainte de începerea filmului.</p>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <div class="accordion-header" data-section="2">
+              <span data-i18n="rules.section2">Politica de rezervare</span>
+              <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="accordion-content">
+              <p>Rezervările se pot face online cu până la 14 zile în avans. Plata se poate efectua online cu cardul sau la casa de bilete. Rezervările sunt valabile până cu 15 minute înainte de începerea filmului.</p>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <div class="accordion-header" data-section="3">
+              <span data-i18n="rules.section3">Politica de anulare</span>
+              <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="accordion-content">
+              <p>Anulările se pot face cu cel puțin 2 ore înainte de începerea filmului pentru rambursarea integrală a sumei. Rambursările se procesează în 3-5 zile lucrătoare.</p>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <div class="accordion-header" data-section="4">
+              <span data-i18n="rules.section4">Comportamentul în sală</span>
+              <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="accordion-content">
+              <p>Vă rugăm să păstrați liniștea pe durata filmului. Telefoanele mobile trebuie setate pe modul silențios. Filmările și fotografierile în timpul proiecției sunt interzise.</p>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <div class="accordion-header" data-section="5">
+              <span data-i18n="rules.section5">Obiecte interzise</span>
+              <i class="fas fa-chevron-down"></i>
+            </div>
+            <div class="accordion-content">
+              <p>În sala de cinema este interzis accesul cu băuturi alcoolice, produse cu miros puternic, lasere sau orice obiecte care pot deranja ceilalți spectatori.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h3>CineVerse</h3>
+          <p data-i18n="footer.address">Str. Cinematografilor 12, Chișinău</p>
+          <p>📞 +373 22 123 456</p>
+          <p>✉️ hello@cineverse.md</p>
+        </div>
+        <div>
+          <h4 data-i18n="footer.scheduleTitle">Program de lucru</h4>
+          <p data-i18n="footer.weekdays">Lun-Dum: 10:00 - 22:00</p>
+          <p data-i18n="footer.sunday">Duminică: 11:00 - 20:00</p>
+        </div>
+        <div class="social">
+          <h4 data-i18n="footer.social">Social Media</h4>
+          <i class="fab fa-facebook"></i>
+          <i class="fab fa-instagram"></i>
+          <i class="fab fa-tiktok"></i>
+        </div>
+      </div>
+      <hr style="margin: 1.5rem 0; border-color: #334155;">
+      <p style="text-align: center;" data-i18n="footer.copyright">© 2026 CineVerse - Toate drepturile rezervate.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>
