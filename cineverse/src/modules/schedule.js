@@ -4,6 +4,8 @@ import { getSessionsByDate } from '../data/sessions.js';
 import { getCurrentLanguage } from '../i18n/index.js';
 import { getImageUrl } from '../utils/helpers.js';
 
+import { isAuthenticated } from './auth.js';
+
 let currentDate = new Date().toISOString().split('T')[0];
 let searchTimeout;
 
@@ -24,6 +26,30 @@ const formatDuration = (minutes) => {
   const hours = Math.floor(minutes / 60);
   const mins = minutes % 60;
   return `${hours}h ${mins}min`;
+};
+
+const applyFilters = (sessions) => {
+  const searchTerm = document.querySelector('#searchInput')?.value.toLowerCase() || '';
+  const genre = document.querySelector('#genreFilter')?.value || 'all';
+  const language = document.querySelector('#languageFilter')?.value || 'all';
+  const format = document.querySelector('#formatFilter')?.value || 'all';
+  const startTime = document.querySelector('#startTime')?.value || '00:00';
+  const endTime = document.querySelector('#endTime')?.value || '23:59';
+
+  return sessions.filter((session) => {
+    const movie = getMovieById(session.movieId);
+    if (!movie) return false;
+
+    if (searchTerm) {
+      const title = getMovieTitle(movie).toLowerCase();
+      if (!title.includes(searchTerm)) return false;
+    }
+    if (genre !== 'all' && !movie.genres.includes(genre)) return false;
+    if (language !== 'all' && session.language !== language) return false;
+    if (format !== 'all' && session.format !== format) return false;
+    if (session.time < startTime || session.time > endTime) return false;
+    return true;
+  });
 };
 
 const renderSchedule = () => {
@@ -82,13 +108,26 @@ const renderSchedule = () => {
     button.addEventListener('click', (event) => {
       event.stopPropagation();
       const sessionId = button.dataset.sessionId;
-      alert(`Rezervare bilete pentru seansul ${sessionId} - funcționalitate în dezvoltare`);
+
+      if (!isAuthenticated()) {
+        alert('Trebuie să fii autentificat pentru a rezerva bilete!');
+        window.dispatchEvent(new CustomEvent('navigateToLogin'));
+        return;
+      }
+
+      window.dispatchEvent(
+        new CustomEvent('navigateToSeatSelection', {
+          detail: { sessionId: Number.parseInt(sessionId, 10) },
+        })
+      );
     });
   }
 
   const scheduleItems = document.querySelectorAll('.schedule-item');
   for (const item of scheduleItems) {
-    item.addEventListener('click', () => {
+    item.addEventListener('click', (event) => {
+      // Evită dacă s-a făcut click pe buton
+      if (event.target.closest('.buy-ticket-btn')) return;
       const movieId = item.dataset.movieId;
       if (movieId) {
         window.dispatchEvent(
@@ -101,30 +140,6 @@ const renderSchedule = () => {
 
 const refreshSchedule = () => {
   renderSchedule();
-};
-
-const applyFilters = (sessions) => {
-  const searchTerm = document.querySelector('#searchInput')?.value.toLowerCase() || '';
-  const genre = document.querySelector('#genreFilter')?.value || 'all';
-  const language = document.querySelector('#languageFilter')?.value || 'all';
-  const format = document.querySelector('#formatFilter')?.value || 'all';
-  const startTime = document.querySelector('#startTime')?.value || '00:00';
-  const endTime = document.querySelector('#endTime')?.value || '23:59';
-
-  return sessions.filter((session) => {
-    const movie = getMovieById(session.movieId);
-    if (!movie) return false;
-
-    if (searchTerm) {
-      const title = getMovieTitle(movie).toLowerCase();
-      if (!title.includes(searchTerm)) return false;
-    }
-    if (genre !== 'all' && !movie.genres.includes(genre)) return false;
-    if (language !== 'all' && session.language !== language) return false;
-    if (format !== 'all' && session.format !== format) return false;
-    if (session.time < startTime || session.time > endTime) return false;
-    return true;
-  });
 };
 
 export const renderDateSelector = () => {

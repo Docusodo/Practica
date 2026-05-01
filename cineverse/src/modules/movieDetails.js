@@ -4,6 +4,8 @@ import { getSessionsByMovieId } from '../data/sessions.js';
 import { getCurrentLanguage } from '../i18n/index.js';
 import { getImageUrl } from '../utils/helpers.js';
 
+import { isAuthenticated } from './auth.js';
+
 let currentMovieId = null;
 
 const getMovieTitle = (movie) => {
@@ -75,8 +77,11 @@ export const renderMovieDetails = (movieId) => {
     trailerIframe.src = movie.trailerUrl;
   } else {
     trailerIframe.src = '';
-    trailerIframe.parentElement.innerHTML =
-      '<div class="no-trailer"><i class="fab fa-youtube"></i><p>Trailer indisponibil</p></div>';
+    const trailerContainer = document.querySelector('#trailerContainer');
+    if (trailerContainer) {
+      trailerContainer.innerHTML =
+        '<div class="no-trailer"><i class="fab fa-youtube"></i><p>Trailer indisponibil</p></div>';
+    }
   }
 
   renderCast(movie.cast);
@@ -172,11 +177,23 @@ const renderSessions = (movieId) => {
     })
     .join('');
 
-  for (const button of document.querySelectorAll('.book-session-btn')) {
+  const bookButtons = document.querySelectorAll('.book-session-btn');
+  for (const button of bookButtons) {
     button.addEventListener('click', (event) => {
       event.stopPropagation();
       const sessionId = button.dataset.sessionId;
-      alert(`Rezervare bilete pentru seansul ${sessionId} - funcționalitate în dezvoltare`);
+
+      if (!isAuthenticated()) {
+        alert('Trebuie să fii autentificat pentru a rezerva bilete!');
+        window.dispatchEvent(new CustomEvent('navigateToLogin'));
+        return;
+      }
+
+      window.dispatchEvent(
+        new CustomEvent('navigateToSeatSelection', {
+          detail: { sessionId: Number.parseInt(sessionId, 10) },
+        })
+      );
     });
   }
 };
@@ -207,9 +224,10 @@ const renderSimilarMovies = (movie) => {
     })
     .join('');
 
-  for (const card of document.querySelectorAll('.similar-movie-card')) {
+  const similarCards = document.querySelectorAll('.similar-movie-card');
+  for (const card of similarCards) {
     card.addEventListener('click', () => {
-      const newMovieId = Number.parseInt(card.dataset.movieId);
+      const newMovieId = Number.parseInt(card.dataset.movieId, 10);
       if (newMovieId) {
         renderMovieDetails(newMovieId);
         window.scrollTo({ top: 0, behavior: 'smooth' });

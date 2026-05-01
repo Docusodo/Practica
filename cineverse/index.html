@@ -37,7 +37,6 @@
   </nav>
 
   <main id="app">
-
     <div id="homePage" class="page active">
       <div class="container">
         <div class="carousel-section">
@@ -66,7 +65,6 @@
         <div id="comingSoonSlider" class="coming-soon-container"></div>
       </div>
     </div>
-
 
     <div id="schedulePage" class="page">
       <div class="container">
@@ -122,7 +120,8 @@
             </div>
           </div>
           <div class="filters-actions">
-            <button id="resetFiltersBtn" class="reset-btn"><i class="fas fa-undo"></i> <span data-i18n="schedule.reset">Resetează filtre</span></button>
+            <button id="resetFiltersBtn" class="reset-btn"><i class="fas fa-undo"></i> <span
+                data-i18n="schedule.reset">Resetează filtre</span></button>
           </div>
         </div>
 
@@ -130,6 +129,55 @@
         <div id="noResults" class="no-results" style="display: none;">
           <i class="fas fa-film"></i>
           <p data-i18n="schedule.noResults">Nu s-au găsit filme pentru criteriile selectate.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="moviesPage" class="page">
+      <div class="container">
+        <div class="page-header">
+          <h1><i class="fas fa-film"></i> <span data-i18n="movies.title">Toate filmele</span></h1>
+        </div>
+
+        <div class="movies-filters-section">
+          <div class="filters-row">
+            <div class="filter-group">
+              <label><i class="fas fa-search"></i> <span data-i18n="movies.search">Căutare film</span></label>
+              <input type="text" id="moviesSearchInput" class="filter-input" placeholder="Caută film...">
+            </div>
+            <div class="filter-group">
+              <label><i class="fas fa-tags"></i> <span data-i18n="movies.genre">Gen</span></label>
+              <select id="moviesGenreFilter" class="filter-select">
+                <option value="all">Toate genurile</option>
+              </select>
+            </div>
+          </div>
+          <div class="filters-row">
+            <div class="filter-group">
+              <label><i class="fas fa-calendar"></i> <span data-i18n="movies.year">An</span></label>
+              <select id="moviesYearFilter" class="filter-select">
+                <option value="all">Toți anii</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label><i class="fas fa-clock"></i> <span data-i18n="movies.status">Status</span></label>
+              <select id="moviesStatusFilter" class="filter-select">
+                <option value="all">Toate</option>
+                <option value="now_showing">Acum în cinema</option>
+                <option value="coming_soon">În curând</option>
+              </select>
+            </div>
+          </div>
+          <div class="filters-actions">
+            <button id="resetMoviesFiltersBtn" class="reset-btn"><i class="fas fa-undo"></i> <span
+                data-i18n="movies.reset">Resetează filtre</span></button>
+          </div>
+        </div>
+
+        <div id="allMoviesContainer" class="all-movies-grid"></div>
+        <div id="moviesNoResults" class="no-results" style="display: none;">
+          <i class="fas fa-film"></i>
+          <p data-i18n="movies.noResults">Nu s-au găsit filme pentru criteriile selectate.</p>
         </div>
       </div>
     </div>
@@ -143,7 +191,7 @@
           </button>
         </div>
       </div>
-      
+
       <div class="container">
         <div class="movie-details-grid">
           <div class="movie-poster-section">
@@ -159,7 +207,8 @@
             </div>
             <div class="movie-genres" id="movieGenres"></div>
             <div class="movie-director">
-              <i class="fas fa-video"></i> <span data-i18n="movie.director">Regizat de</span>: <span id="movieDirector"></span>
+              <i class="fas fa-video"></i> <span data-i18n="movie.director">Regizat de</span>: <span
+                id="movieDirector"></span>
             </div>
             <div class="movie-synopsis">
               <h3><i class="fas fa-align-left"></i> <span data-i18n="movie.synopsis">Sinopsis</span></h3>
@@ -171,22 +220,23 @@
             <div class="movie-trailer">
               <h3><i class="fab fa-youtube"></i> <span data-i18n="movie.trailer">Trailer</span></h3>
               <div class="trailer-container" id="trailerContainer">
-                <iframe id="trailerIframe" width="100%" height="315" src="" frameborder="0" allowfullscreen></iframe>
+                <iframe id="trailerIframe" width="100%" height="315" src="" frameborder="0"
+                  allowfullscreen></iframe>
               </div>
             </div>
           </div>
         </div>
-        
+
         <div class="movie-cast-section">
           <h3><i class="fas fa-users"></i> <span data-i18n="movie.cast">Distribuție</span></h3>
           <div class="cast-grid" id="castGrid"></div>
         </div>
-        
+
         <div class="movie-sessions-section">
           <h3><i class="fas fa-clock"></i> <span data-i18n="movie.sessions">Seansuri disponibile</span></h3>
           <div class="sessions-grouped" id="sessionsGrouped"></div>
         </div>
-        
+
         <div class="similar-movies-section">
           <h3><i class="fas fa-film"></i> <span data-i18n="movie.similar">Filme similare</span></h3>
           <div class="similar-movies-grid" id="similarMoviesGrid"></div>
@@ -231,12 +281,12 @@
               </tr>
             </tbody>
           </table>
-          <p class="prices-note"><i class="fas fa-info-circle"></i> <span data-i18n="prices.note">Prețurile includ TVA. Reduceri disponibile pentru grupuri.</span></p>
+          <p class="prices-note"><i class="fas fa-info-circle"></i> <span data-i18n="prices.note">Prețurile includ
+              TVA. Reduceri disponibile pentru grupuri.</span></p>
         </div>
       </div>
     </div>
 
-    <!-- CONTACT PAGE -->
     <div id="contactPage" class="page">
       <div class="container">
         <div class="page-header">
@@ -247,7 +297,7 @@
             <div class="contact-card">
               <i class="fas fa-map-marker-alt"></i>
               <h3 data-i18n="contact.address">Adresă</h3>
-              <p>Str. Cinematografilor 12, Chișinău</p>
+              <p data-i18n="footer.address">Str. Cinematografilor 12, Chișinău</p>
             </div>
             <div class="contact-card">
               <i class="fas fa-phone"></i>
@@ -258,7 +308,8 @@
             <div class="contact-card">
               <i class="fas fa-clock"></i>
               <h3 data-i18n="contact.workingHours">Program de lucru</h3>
-              <p>Luni - Duminică: 10:00 - 22:00</p>
+              <p data-i18n="footer.weekdays">Lun-Dum: 10:00 - 22:00</p>
+              <p data-i18n="footer.sunday">Duminică: 11:00 - 20:00</p>
             </div>
           </div>
           <div class="contact-form">
@@ -272,7 +323,8 @@
               <div class="form-group">
                 <textarea id="contactMessage" rows="5" placeholder="Mesajul tău" required></textarea>
               </div>
-              <button type="submit" class="submit-btn"><i class="fas fa-paper-plane"></i> <span data-i18n="contact.send">Trimite mesaj</span></button>
+              <button type="submit" class="submit-btn"><i class="fas fa-paper-plane"></i> <span
+                  data-i18n="contact.send">Trimite mesaj</span></button>
             </form>
             <div id="formSuccess" class="form-success" style="display: none;">
               <i class="fas fa-check-circle"></i>
@@ -281,13 +333,9 @@
           </div>
         </div>
         <div class="map-container">
-          <iframe 
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2719.234567890123!2d28.8575!3d47.0245!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x40c97c123456789%3A0x123456789abcdef!2sChi%C8%99in%C4%83u!5e0!3m2!1sro!2s!4v1234567890123!5m2!1sro!2s" 
-            width="100%" 
-            height="400" 
-            style="border:0; border-radius: 1rem;" 
-            allowfullscreen="" 
-            loading="lazy">
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2719.234567890123!2d28.8575!3d47.0245!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x40c97c123456789%3A0x123456789abcdef!2sChi%C8%99in%C4%83u!5e0!3m2!1sro!2s!4v1234567890123!5m2!1sro!2s"
+            width="100%" height="400" style="border:0; border-radius: 1rem;" allowfullscreen="" loading="lazy">
           </iframe>
         </div>
       </div>
@@ -305,7 +353,9 @@
               <i class="fas fa-chevron-down"></i>
             </div>
             <div class="accordion-content">
-              <p>Cinematograful funcționează zilnic între orele 10:00 și 22:00. Ultimul seans începe la ora 21:00. Biletele se pot achiziționa online sau la casa de bilete cu 30 de minute înainte de începerea filmului.</p>
+              <p>Cinematograful funcționează zilnic între orele 10:00 și 22:00. Ultimul seans începe la ora 21:00.
+                Biletele se pot achiziționa online sau la casa de bilete cu 30 de minute înainte de începerea
+                filmului.</p>
             </div>
           </div>
           <div class="accordion-item">
@@ -314,7 +364,8 @@
               <i class="fas fa-chevron-down"></i>
             </div>
             <div class="accordion-content">
-              <p>Rezervările se pot face online cu până la 14 zile în avans. Plata se poate efectua online cu cardul sau la casa de bilete. Rezervările sunt valabile până cu 15 minute înainte de începerea filmului.</p>
+              <p>Rezervările se pot face online cu până la 14 zile în avans. Plata se poate efectua online cu cardul sau
+                la casa de bilete. Rezervările sunt valabile până cu 15 minute înainte de începerea filmului.</p>
             </div>
           </div>
           <div class="accordion-item">
@@ -323,7 +374,8 @@
               <i class="fas fa-chevron-down"></i>
             </div>
             <div class="accordion-content">
-              <p>Anulările se pot face cu cel puțin 2 ore înainte de începerea filmului pentru rambursarea integrală a sumei. Rambursările se procesează în 3-5 zile lucrătoare.</p>
+              <p>Anulările se pot face cu cel puțin 2 ore înainte de începerea filmului pentru rambursarea integrală a
+                sumei. Rambursările se procesează în 3-5 zile lucrătoare.</p>
             </div>
           </div>
           <div class="accordion-item">
@@ -332,7 +384,8 @@
               <i class="fas fa-chevron-down"></i>
             </div>
             <div class="accordion-content">
-              <p>Vă rugăm să păstrați liniștea pe durata filmului. Telefoanele mobile trebuie setate pe modul silențios. Filmările și fotografierile în timpul proiecției sunt interzise.</p>
+              <p>Vă rugăm să păstrați liniștea pe durata filmului. Telefoanele mobile trebuie setate pe modul silențios.
+                Filmările și fotografierile în timpul proiecției sunt interzise.</p>
             </div>
           </div>
           <div class="accordion-item">
@@ -341,9 +394,147 @@
               <i class="fas fa-chevron-down"></i>
             </div>
             <div class="accordion-content">
-              <p>În sala de cinema este interzis accesul cu băuturi alcoolice, produse cu miros puternic, lasere sau orice obiecte care pot deranja ceilalți spectatori.</p>
+              <p>În sala de cinema este interzis accesul cu băuturi alcoolice, produse cu miros puternic, lasere sau
+                orice obiecte care pot deranja ceilalți spectatori.</p>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="loginPage" class="page">
+      <div class="container">
+        <div class="auth-container">
+          <div class="auth-card">
+            <h2><i class="fas fa-sign-in-alt"></i> <span data-i18n="auth.loginTitle">Autentificare</span></h2>
+            <form id="loginForm">
+              <div class="form-group">
+                <input type="email" id="loginEmail" placeholder="Email" required>
+              </div>
+              <div class="form-group">
+                <input type="password" id="loginPassword" placeholder="Parolă" required>
+              </div>
+              <button type="submit" class="submit-btn"><span data-i18n="auth.loginBtn">Intră în cont</span></button>
+            </form>
+            <p class="auth-switch">
+              <span data-i18n="auth.noAccount">Nu ai cont?</span>
+              <a href="#" id="showRegisterBtn" data-i18n="auth.registerHere">Înregistrează-te aici</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="registerPage" class="page">
+      <div class="container">
+        <div class="auth-container">
+          <div class="auth-card">
+            <h2><i class="fas fa-user-plus"></i> <span data-i18n="auth.registerTitle">Înregistrare</span></h2>
+            <form id="registerForm">
+              <div class="form-group">
+                <input type="text" id="registerName" placeholder="Nume complet" required>
+              </div>
+              <div class="form-group">
+                <input type="email" id="registerEmail" placeholder="Email" required>
+              </div>
+              <div class="form-group">
+                <input type="password" id="registerPassword" placeholder="Parolă" required>
+              </div>
+              <div class="form-group">
+                <input type="password" id="registerConfirmPassword" placeholder="Confirmă parola" required>
+              </div>
+              <button type="submit" class="submit-btn"><span data-i18n="auth.registerBtn">Înregistrează-te</span></button>
+            </form>
+            <p class="auth-switch">
+              <span data-i18n="auth.haveAccount">Ai deja cont?</span>
+              <a href="#" id="showLoginBtn" data-i18n="auth.loginHere">Autentifică-te aici</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="profilePage" class="page">
+      <div class="container">
+        <div class="page-header">
+          <h1><i class="fas fa-user-circle"></i> <span data-i18n="profile.title">Profilul meu</span></h1>
+        </div>
+        <div class="profile-container">
+          <div class="profile-card">
+            <form id="profileForm">
+              <div class="form-group">
+                <label data-i18n="profile.name">Nume</label>
+                <input type="text" id="profileName" required>
+              </div>
+              <div class="form-group">
+                <label data-i18n="profile.email">Email</label>
+                <input type="email" id="profileEmail" required>
+              </div>
+              <div class="form-group">
+                <label data-i18n="profile.phone">Telefon</label>
+                <input type="tel" id="profilePhone" placeholder="+373 XXX XXX XX">
+              </div>
+              <div class="form-group">
+                <label data-i18n="profile.password">Parolă nouă (opțional)</label>
+                <input type="password" id="profileNewPassword" placeholder="Lasă gol pentru a păstra parola actuală">
+              </div>
+              <button type="submit" class="submit-btn"><i class="fas fa-save"></i> <span
+                  data-i18n="profile.save">Salvează modificările</span></button>
+            </form>
+            <button id="logoutBtn" class="logout-btn"><i class="fas fa-sign-out-alt"></i> <span
+                data-i18n="profile.logout">Deconectare</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="historyPage" class="page">
+      <div class="container">
+        <div class="page-header">
+          <h1><i class="fas fa-history"></i> <span data-i18n="history.title">Istoric rezervări</span></h1>
+        </div>
+        <div id="historyList" class="history-list"></div>
+        <div id="historyEmpty" class="no-results" style="display: none;">
+          <i class="fas fa-ticket-alt"></i>
+          <p data-i18n="history.empty">Nu ai nicio rezervare. Cumpără bilete la filmele tale preferate!</p>
+          <a href="#" data-page="movies" class="primary-btn">Vezi filme</a>
+        </div>
+      </div>
+    </div>
+
+    <div id="seatSelectionPage" class="page">
+      <div class="container">
+        <div class="seat-selection-container">
+          <div class="seat-map-section"></div>
+          <div class="seat-sidebar"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="checkoutPage" class="page">
+      <div class="container">
+        <div class="checkout-container">
+          <h2><i class="fas fa-credit-card"></i> <span data-i18n="checkout.title">Confirmă rezervarea</span></h2>
+          <div id="checkoutSummary" class="checkout-summary"></div>
+          <button id="confirmPaymentBtn" class="submit-btn"><i class="fas fa-check-circle"></i> <span
+              data-i18n="checkout.confirm">Confirmă plata</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="successPage" class="page">
+      <div class="container">
+        <div class="success-container">
+          <div class="success-animation">
+            <i class="fas fa-check-circle"></i>
+          </div>
+          <h2 data-i18n="success.title">Rezervare confirmată!</h2>
+          <p data-i18n="success.message">Biletele tale au fost rezervate cu succes. Vei primi un email de confirmare.
+          </p>
+          <a href="#" data-page="home" class="primary-btn"><i class="fas fa-home"></i> <span
+              data-i18n="success.backHome">Înapoi acasă</span></a>
+          <a href="#" data-page="history" class="secondary-btn"><i class="fas fa-history"></i> <span
+              data-i18n="success.viewHistory">Vezi istoricul</span></a>
         </div>
       </div>
     </div>
