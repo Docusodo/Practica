@@ -1,8 +1,9 @@
-import { getSessionsByDate } from '../data/sessions.js';
-import { getMovieById } from '../data/movies.js';
 import { getHallById } from '../data/halls.js';
+import { getMovieById } from '../data/movies.js';
+import { getSessionsByDate } from '../data/sessions.js';
 import { getCurrentLanguage } from '../i18n/index.js';
 import { getImageUrl } from '../utils/helpers.js';
+
 import { isAuthenticated } from './auth.js';
 
 let currentDate = new Date().toISOString().split('T')[0];
@@ -35,7 +36,7 @@ const applyFilters = (sessions) => {
   const startTime = document.querySelector('#startTime')?.value || '00:00';
   const endTime = document.querySelector('#endTime')?.value || '23:59';
 
-  return sessions.filter(session => {
+  return sessions.filter((session) => {
     const movie = getMovieById(session.movieId);
     if (!movie) return false;
 
@@ -58,21 +59,22 @@ const renderSchedule = () => {
 
   const sessions = getSessionsByDate(currentDate);
   const filteredSessions = applyFilters(sessions);
-  
+
   if (filteredSessions.length === 0) {
     container.innerHTML = '';
     if (noResults) noResults.style.display = 'block';
     return;
   }
-  
+
   if (noResults) noResults.style.display = 'none';
 
-  container.innerHTML = filteredSessions.map(session => {
-    const movie = getMovieById(session.movieId);
-    const hall = getHallById(session.hallId);
-    const posterUrl = getImageUrl(movie.poster, getMovieTitle(movie));
-    
-    return `
+  container.innerHTML = filteredSessions
+    .map((session) => {
+      const movie = getMovieById(session.movieId);
+      const hall = getHallById(session.hallId);
+      const posterUrl = getImageUrl(movie.poster, getMovieTitle(movie));
+
+      return `
       <div class="schedule-item" data-movie-id="${movie.id}">
         <div class="schedule-poster">
           <img src="${posterUrl}" alt="${getMovieTitle(movie)}" onerror="this.src='https://via.placeholder.com/80x120?text=${encodeURIComponent(getMovieTitle(movie))}'">
@@ -98,45 +100,75 @@ const renderSchedule = () => {
         </div>
       </div>
     `;
-  }).join('');
+    })
+    .join('');
+};
+
+const generateDatesFromCurrent = () => {
+  const dates = [];
+  const start = new Date(currentDate);
+
+  for (let index = 0; index < 14; index++) {
+    const date = new Date(start);
+    date.setDate(start.getDate() + index);
+    const dateString = date.toISOString().split('T')[0];
+    const dayName = date.toLocaleDateString('ro-RO', { weekday: 'short' });
+    const dayNumber = date.getDate();
+    const month = date.toLocaleDateString('ro-RO', { month: 'short' });
+
+    dates.push({
+      date: dateString,
+      display: `${dayName.toUpperCase()} ${dayNumber}`,
+      fullDisplay: `${dayName.toUpperCase()} ${dayNumber} ${month}`,
+      isToday: dateString === new Date().toISOString().split('T')[0],
+    });
+  }
+  return dates;
 };
 
 const updateDateAndRender = (newDate) => {
   currentDate = newDate;
   renderDateSelector();
   renderSchedule();
+
+  setTimeout(() => {
+    const activeButton = document.querySelector('.date-btn.active');
+    if (activeButton) {
+      activeButton.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    }
+  }, 100);
+};
+
+const goToNextDay = () => {
+  const nextDate = new Date(currentDate);
+  nextDate.setDate(nextDate.getDate() + 1);
+  updateDateAndRender(nextDate.toISOString().split('T')[0]);
+};
+
+const goToPreviousDay = () => {
+  const previousDate = new Date(currentDate);
+  previousDate.setDate(previousDate.getDate() - 1);
+  updateDateAndRender(previousDate.toISOString().split('T')[0]);
 };
 
 export const renderDateSelector = () => {
   const container = document.querySelector('#datesContainer');
   if (!container) return;
 
-  const dates = [];
-  const today = new Date();
-  
-  for (let index = 0; index < 14; index++) {
-    const date = new Date(today);
-    date.setDate(today.getDate() + index);
-    const dateString = date.toISOString().split('T')[0];
-    const dayName = date.toLocaleDateString('ro-RO', { weekday: 'short' });
-    const dayNumber = date.getDate();
-    const month = date.toLocaleDateString('ro-RO', { month: 'short' });
-    
-    dates.push({
-      date: dateString,
-      display: `${dayName.toUpperCase()} ${dayNumber} ${month}`,
-      isToday: index === 0
-    });
-  }
+  const dates = generateDatesFromCurrent();
 
-  container.innerHTML = dates.map(d => `
+  container.innerHTML = dates
+    .map(
+      (d) => `
     <button class="date-btn ${d.date === currentDate ? 'active' : ''}" data-date="${d.date}">
       <span class="date-day">${d.display.split(' ')[0]}</span>
       <span class="date-num">${d.display.split(' ')[1]}</span>
-      <span class="date-month">${d.display.split(' ')[2]}</span>
+      <span class="date-month">${d.fullDisplay.split(' ')[2] || ''}</span>
       ${d.isToday ? '<span class="date-today">AZI</span>' : ''}
     </button>
-  `).join('');
+  `
+    )
+    .join('');
 };
 
 let dateSelectorEventsInitialized = false;
@@ -144,40 +176,34 @@ let dateSelectorEventsInitialized = false;
 const initDateSelectorEvents = () => {
   if (dateSelectorEventsInitialized) return;
   dateSelectorEventsInitialized = true;
-  
+
   const dateSelector = document.querySelector('.date-selector');
   if (!dateSelector) return;
-  
+
   dateSelector.addEventListener('click', (event) => {
-    // Butoanele de dată
-    const dateBtn = event.target.closest('.date-btn');
-    if (dateBtn && dateBtn.hasAttribute('data-date')) {
-      const newDate = dateBtn.getAttribute('data-date');
+    const dateButton = event.target.closest('.date-btn');
+    if (dateButton && dateButton.hasAttribute('data-date')) {
+      const newDate = dateButton.getAttribute('data-date');
       if (newDate && newDate !== currentDate) {
         updateDateAndRender(newDate);
       }
       return;
     }
-    
-    const prevBtn = event.target.closest('#prevDateBtn');
-    if (prevBtn) {
+
+    const previousButton = event.target.closest('#prevDateBtn');
+    if (previousButton) {
       event.preventDefault();
       event.stopPropagation();
-      const previousDate = new Date(currentDate);
-      previousDate.setDate(previousDate.getDate() - 1);
-      const newDate = previousDate.toISOString().split('T')[0];
-      updateDateAndRender(newDate);
+      goToPreviousDay();
       return;
     }
-    
-    const nextBtn = event.target.closest('#nextDateBtn');
-    if (nextBtn) {
+
+    // Butonul Next
+    const nextButton = event.target.closest('#nextDateBtn');
+    if (nextButton) {
       event.preventDefault();
       event.stopPropagation();
-      const nextDate = new Date(currentDate);
-      nextDate.setDate(nextDate.getDate() + 1);
-      const newDate = nextDate.toISOString().split('T')[0];
-      updateDateAndRender(newDate);
+      goToNextDay();
     }
   });
 };
@@ -187,33 +213,37 @@ let scheduleEventsInitialized = false;
 const initScheduleEvents = () => {
   if (scheduleEventsInitialized) return;
   scheduleEventsInitialized = true;
-  
+
   const scheduleList = document.querySelector('#scheduleList');
   if (!scheduleList) return;
-  
+
   scheduleList.addEventListener('click', (event) => {
-    const buyBtn = event.target.closest('.buy-ticket-btn');
-    if (buyBtn) {
+    const buyButton = event.target.closest('.buy-ticket-btn');
+    if (buyButton) {
       event.stopPropagation();
-      const sessionId = buyBtn.getAttribute('data-session-id');
-      
+      const sessionId = buyButton.getAttribute('data-session-id');
+
       if (!isAuthenticated()) {
         alert('Trebuie să fii autentificat pentru a rezerva bilete!');
         window.dispatchEvent(new CustomEvent('navigateToLogin'));
         return;
       }
-      
-      window.dispatchEvent(new CustomEvent('navigateToSeatSelection', { 
-        detail: { sessionId: Number.parseInt(sessionId, 10) } 
-      }));
+
+      window.dispatchEvent(
+        new CustomEvent('navigateToSeatSelection', {
+          detail: { sessionId: Number.parseInt(sessionId, 10) },
+        })
+      );
       return;
     }
-    
+
     const scheduleItem = event.target.closest('.schedule-item');
     if (scheduleItem && !event.target.closest('.buy-ticket-btn')) {
       const movieId = scheduleItem.getAttribute('data-movie-id');
       if (movieId) {
-        window.dispatchEvent(new CustomEvent('navigateToMovie', { detail: { movieId: Number.parseInt(movieId, 10) } }));
+        window.dispatchEvent(
+          new CustomEvent('navigateToMovie', { detail: { movieId: Number.parseInt(movieId, 10) } })
+        );
       }
     }
   });
@@ -226,17 +256,17 @@ const refreshSchedule = () => {
 export const populateGenreFilter = () => {
   const genreSelect = document.querySelector('#genreFilter');
   if (!genreSelect) return;
-  
+
   const allGenres = new Set();
-  for (let i = 1; i <= 10; i++) {
-    const movie = getMovieById(i);
+  for (let index = 1; index <= 10; index++) {
+    const movie = getMovieById(index);
     if (movie) {
       for (const genre of movie.genres) {
         allGenres.add(genre);
       }
     }
   }
-  
+
   genreSelect.innerHTML = '<option value="all">Toate genurile</option>';
   const sortedGenres = [...allGenres].sort();
   for (const genre of sortedGenres) {
@@ -266,7 +296,7 @@ export const initScheduleFilters = () => {
   if (formatFilter) formatFilter.addEventListener('change', handleFilterChange);
   if (startTime) startTime.addEventListener('change', handleFilterChange);
   if (endTime) endTime.addEventListener('change', handleFilterChange);
-  
+
   if (resetButton) {
     resetButton.addEventListener('click', () => {
       if (searchInput) searchInput.value = '';
@@ -285,8 +315,8 @@ export const initSchedulePage = () => {
   populateGenreFilter();
   renderSchedule();
   initScheduleFilters();
-  initDateSelectorEvents(); 
-  initScheduleEvents();    
+  initDateSelectorEvents();
+  initScheduleEvents();
 };
 
 export { refreshSchedule };

@@ -223,7 +223,6 @@ const renderSimilarMovies = (movie) => {
     `;
     })
     .join('');
-
 };
 
 export const initReadMore = () => {
