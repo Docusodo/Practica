@@ -181,7 +181,7 @@ const renderSessions = (movieId) => {
   for (const button of bookButtons) {
     button.addEventListener('click', (event) => {
       event.stopPropagation();
-      const sessionId = button.dataset.sessionId;
+      const sessionId = button.getAttribute('data-session-id');
 
       if (!isAuthenticated()) {
         alert('Trebuie să fii autentificat pentru a rezerva bilete!');
@@ -224,16 +224,6 @@ const renderSimilarMovies = (movie) => {
     })
     .join('');
 
-  const similarCards = document.querySelectorAll('.similar-movie-card');
-  for (const card of similarCards) {
-    card.addEventListener('click', () => {
-      const newMovieId = Number.parseInt(card.dataset.movieId, 10);
-      if (newMovieId) {
-        renderMovieDetails(newMovieId);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    });
-  }
 };
 
 export const initReadMore = () => {
@@ -243,9 +233,11 @@ export const initReadMore = () => {
   if (readMoreButton && synopsisText) {
     readMoreButton.addEventListener('click', () => {
       synopsisText.classList.toggle('expanded');
-      readMoreButton.innerHTML = synopsisText.classList.contains('expanded')
-        ? `<span data-i18n="movie.readLess">Arată mai puțin</span> <i class="fas fa-chevron-up"></i>`
-        : `<span data-i18n="movie.readMore">Citește mai mult</span> <i class="fas fa-chevron-down"></i>`;
+      if (synopsisText.classList.contains('expanded')) {
+        readMoreButton.innerHTML = `<span data-i18n="movie.readLess">Arată mai puțin</span> <i class="fas fa-chevron-up"></i>`;
+      } else {
+        readMoreButton.innerHTML = `<span data-i18n="movie.readMore">Citește mai mult</span> <i class="fas fa-chevron-down"></i>`;
+      }
     });
   }
 };

@@ -147,8 +147,27 @@ main {
   text-align: center;
 }
 
-.mobile-menu {
+.hamburger-menu {
   display: none;
+  cursor: pointer;
+  font-size: 1.8rem;
+  color: var(--text-primary);
+  z-index: 1001;
+}
+
+.menu-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+  z-index: 999;
+  display: none;
+}
+
+.menu-overlay.active {
+  display: block;
 }
 
 .carousel-section {
@@ -266,6 +285,7 @@ main {
   color: white;
   border-color: var(--accent);
 }
+
 .movies-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -286,7 +306,7 @@ main {
   border-radius: 1rem;
   overflow: hidden;
   box-shadow: var(--card-shadow);
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
   border: 1px solid var(--border-light);
   width: 200px;
   cursor: pointer;
@@ -336,7 +356,7 @@ main {
   border-radius: 1rem;
   overflow: hidden;
   box-shadow: var(--card-shadow);
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
   border: 1px solid var(--border-light);
   width: 200px;
   cursor: pointer;
@@ -373,7 +393,6 @@ main {
   font-size: 0.7rem;
   font-weight: 600;
 }
-
 .list-item {
   display: flex;
   gap: 1rem;
@@ -434,7 +453,12 @@ main {
   gap: 0.8rem;
   flex: 1;
   overflow-x: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.dates-container::-webkit-scrollbar {
+  display: none;
 }
 
 .date-nav-btn {
@@ -1040,7 +1064,7 @@ main {
   border-radius: 1rem;
   overflow: hidden;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .similar-movie-card:hover {
@@ -1198,6 +1222,12 @@ main {
   transform: translateY(-2px);
 }
 
+.submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
 .form-success {
   text-align: center;
   padding: 1rem;
@@ -1313,7 +1343,6 @@ main {
 .auth-switch a:hover {
   text-decoration: underline;
 }
-
 .profile-container {
   max-width: 600px;
   margin: 0 auto;
@@ -1357,7 +1386,7 @@ main {
   padding: 1rem;
   display: flex;
   gap: 1rem;
-  transition: all 0.2s;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .history-item:hover {
@@ -1687,10 +1716,68 @@ footer {
 .page {
   display: none;
   padding-bottom: 3rem;
+  animation: pageFadeIn 0.4s ease-out;
 }
 
 .page.active {
   display: block;
+}
+
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.scroll-reveal.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.btn,
+.view-btn,
+.date-btn,
+.buy-ticket-btn,
+.book-session-btn,
+.submit-btn,
+.continue-btn,
+.cancel-btn,
+.logout-btn,
+.reset-btn {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn:active,
+.view-btn:active,
+.date-btn:active,
+.buy-ticket-btn:active,
+.book-session-btn:active,
+.submit-btn:active,
+.continue-btn:active,
+.cancel-btn:active,
+.logout-btn:active,
+.reset-btn:active {
+  transform: scale(0.96);
+}
+
+.fa-spin {
+  animation: fa-spin 2s infinite linear;
+}
+
+@keyframes fa-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(359deg); }
 }
 
 @media (max-width: 968px) {
@@ -1722,13 +1809,39 @@ footer {
 }
 
 @media (max-width: 768px) {
-  .nav-links {
-    display: none;
-  }
-  .mobile-menu {
+  .hamburger-menu {
     display: block;
-    font-size: 1.5rem;
-    cursor: pointer;
+  }
+  
+  .nav-links {
+    position: fixed;
+    top: 0;
+    right: -100%;
+    width: 70%;
+    max-width: 300px;
+    height: 100vh;
+    background: var(--bg-secondary);
+    flex-direction: column;
+    justify-content: center;
+    gap: 2rem;
+    padding: 2rem;
+    transition: right 0.3s ease;
+    box-shadow: -5px 0 20px rgba(0,0,0,0.1);
+    z-index: 1000;
+  }
+  
+  .nav-links.active {
+    right: 0;
+  }
+  
+  .nav-links a,
+  .nav-links .lang-btn,
+  .nav-links .theme-toggle {
+    font-size: 1.1rem;
+  }
+  
+  .language-switcher {
+    margin: 0;
   }
   
   .movies-grid,

@@ -102,37 +102,77 @@ const renderSchedule = () => {
     `;
     })
     .join('');
+};
 
-  const buyButtons = document.querySelectorAll('.buy-ticket-btn');
-  for (const button of buyButtons) {
-    button.addEventListener('click', (event) => {
-      event.stopPropagation();
-      const sessionId = button.dataset.sessionId;
+const initScheduleEvents = () => {
+  const scheduleList = document.querySelector('#scheduleList');
+  const dateSelector = document.querySelector('.date-selector');
 
-      if (!isAuthenticated()) {
-        alert('Trebuie să fii autentificat pentru a rezerva bilete!');
-        window.dispatchEvent(new CustomEvent('navigateToLogin'));
+  if (scheduleList) {
+    scheduleList.addEventListener('click', (event) => {
+      const buyButton = event.target.closest('.buy-ticket-btn');
+      if (buyButton) {
+        event.stopPropagation();
+        const sessionId = buyButton.getAttribute('data-session-id');
+
+        if (!isAuthenticated()) {
+          alert('Trebuie să fii autentificat pentru a rezerva bilete!');
+          window.dispatchEvent(new CustomEvent('navigateToLogin'));
+          return;
+        }
+
+        window.dispatchEvent(
+          new CustomEvent('navigateToSeatSelection', {
+            detail: { sessionId: Number.parseInt(sessionId, 10) },
+          })
+        );
         return;
       }
 
-      window.dispatchEvent(
-        new CustomEvent('navigateToSeatSelection', {
-          detail: { sessionId: Number.parseInt(sessionId, 10) },
-        })
-      );
+      const scheduleItem = event.target.closest('.schedule-item');
+      if (scheduleItem && !event.target.closest('.buy-ticket-btn')) {
+        const movieId = scheduleItem.getAttribute('data-movie-id');
+        if (movieId) {
+          window.dispatchEvent(
+            new CustomEvent('navigateToMovie', {
+              detail: { movieId: Number.parseInt(movieId, 10) },
+            })
+          );
+        }
+      }
     });
   }
 
-  const scheduleItems = document.querySelectorAll('.schedule-item');
-  for (const item of scheduleItems) {
-    item.addEventListener('click', (event) => {
-      // Evită dacă s-a făcut click pe buton
-      if (event.target.closest('.buy-ticket-btn')) return;
-      const movieId = item.dataset.movieId;
-      if (movieId) {
-        window.dispatchEvent(
-          new CustomEvent('navigateToMovie', { detail: { movieId: Number.parseInt(movieId, 10) } })
-        );
+  if (dateSelector) {
+    dateSelector.addEventListener('click', (event) => {
+      const dateButton = event.target.closest('.date-btn');
+      if (dateButton && dateButton.hasAttribute('data-date')) {
+        const newDate = dateButton.getAttribute('data-date');
+        if (newDate && newDate !== currentDate) {
+          currentDate = newDate;
+          renderDateSelector();
+          renderSchedule();
+        }
+        return;
+      }
+
+      const previousButton = event.target.closest('#prevDateBtn');
+      if (previousButton) {
+        const previousDate = new Date(currentDate);
+        previousDate.setDate(previousDate.getDate() - 1);
+        currentDate = previousDate.toISOString().split('T')[0];
+        renderDateSelector();
+        renderSchedule();
+        return;
+      }
+
+      const nextButton = event.target.closest('#nextDateBtn');
+      if (nextButton) {
+        const nextDate = new Date(currentDate);
+        nextDate.setDate(nextDate.getDate() + 1);
+        currentDate = nextDate.toISOString().split('T')[0];
+        renderDateSelector();
+        renderSchedule();
       }
     });
   }
@@ -176,36 +216,6 @@ export const renderDateSelector = () => {
   `
     )
     .join('');
-
-  const dateButtons = document.querySelectorAll('.date-btn');
-  for (const button of dateButtons) {
-    button.addEventListener('click', () => {
-      currentDate = button.dataset.date;
-      renderDateSelector();
-      renderSchedule();
-    });
-  }
-
-  const previousButton = document.querySelector('#prevDateBtn');
-  const nextButton = document.querySelector('#nextDateBtn');
-  if (previousButton) {
-    previousButton.addEventListener('click', () => {
-      const previousDate = new Date(currentDate);
-      previousDate.setDate(previousDate.getDate() - 1);
-      currentDate = previousDate.toISOString().split('T')[0];
-      renderDateSelector();
-      renderSchedule();
-    });
-  }
-  if (nextButton) {
-    nextButton.addEventListener('click', () => {
-      const nextDate = new Date(currentDate);
-      nextDate.setDate(nextDate.getDate() + 1);
-      currentDate = nextDate.toISOString().split('T')[0];
-      renderDateSelector();
-      renderSchedule();
-    });
-  }
 };
 
 export const populateGenreFilter = () => {
@@ -238,17 +248,19 @@ export const initScheduleFilters = () => {
   const endTime = document.querySelector('#endTime');
   const resetButton = document.querySelector('#resetFiltersBtn');
 
+  const handleFilterChange = () => refreshSchedule();
+
   if (searchInput) {
     searchInput.addEventListener('input', () => {
       if (searchTimeout) clearTimeout(searchTimeout);
       searchTimeout = setTimeout(refreshSchedule, 300);
     });
   }
-  if (genreFilter) genreFilter.addEventListener('change', refreshSchedule);
-  if (languageFilter) languageFilter.addEventListener('change', refreshSchedule);
-  if (formatFilter) formatFilter.addEventListener('change', refreshSchedule);
-  if (startTime) startTime.addEventListener('change', refreshSchedule);
-  if (endTime) endTime.addEventListener('change', refreshSchedule);
+  if (genreFilter) genreFilter.addEventListener('change', handleFilterChange);
+  if (languageFilter) languageFilter.addEventListener('change', handleFilterChange);
+  if (formatFilter) formatFilter.addEventListener('change', handleFilterChange);
+  if (startTime) startTime.addEventListener('change', handleFilterChange);
+  if (endTime) endTime.addEventListener('change', handleFilterChange);
 
   if (resetButton) {
     resetButton.addEventListener('click', () => {
@@ -268,6 +280,7 @@ export const initSchedulePage = () => {
   populateGenreFilter();
   renderSchedule();
   initScheduleFilters();
+  initScheduleEvents(); 
 };
 
 export { refreshSchedule };

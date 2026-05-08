@@ -1,7 +1,5 @@
 import { addBooking } from './auth.js';
 
-let isProcessing = false;
-
 export const initCheckout = () => {
   const bookingData = JSON.parse(localStorage.getItem('cineverse_temp_booking'));
   if (!bookingData) {
@@ -41,24 +39,40 @@ export const initCheckout = () => {
 
   const confirmButton = document.querySelector('#confirmPaymentBtn');
   if (confirmButton) {
+    // Elimină event listener-ul vechi dacă există
     const newConfirmButton = confirmButton.cloneNode(true);
     confirmButton.parentNode.replaceChild(newConfirmButton, confirmButton);
 
-    newConfirmButton.addEventListener('click', (event) => {
+    newConfirmButton.addEventListener('click', async (event) => {
       event.preventDefault();
 
-      if (isProcessing) return;
-      isProcessing = true;
+      // Dezactivează butonul și schimbă textul pentru a preveni dublarea
+      const button = event.currentTarget;
+      const originalText = button.innerHTML;
+      button.disabled = true;
+      button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Se procesează...';
 
-      const result = addBooking(bookingData);
-      if (result.success) {
-        localStorage.removeItem('cineverse_temp_booking');
-        window.dispatchEvent(new CustomEvent('navigateToSuccess'));
-      } else {
-        alert(result.message);
+      try {
+        const result = addBooking(bookingData);
+
+        // Simulează o mică întârziere pentru a arăta animația
+        await new Promise((resolve) => setTimeout(resolve, 500));
+
+        if (result.success) {
+          localStorage.removeItem('cineverse_temp_booking');
+          window.dispatchEvent(new CustomEvent('navigateToSuccess'));
+        } else {
+          alert(result.message);
+          // Reactivatează butonul în caz de eroare
+          button.disabled = false;
+          button.innerHTML = originalText;
+        }
+      } catch (error) {
+        console.error('Eroare la procesarea plății:', error);
+        alert('A apărut o eroare. Te rugăm să încerci din nou.');
+        button.disabled = false;
+        button.innerHTML = originalText;
       }
-
-      isProcessing = false;
     });
   }
 };

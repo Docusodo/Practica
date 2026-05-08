@@ -64,44 +64,27 @@ const showPage = (pageId, movieId = null, sessionId = null) => {
   } else if (pageId === 'movieDetails' && movieId) {
     renderMovieDetails(movieId);
     initReadMore();
-  } else
-    switch (pageId) {
-      case 'contact': {
-        initContactPage();
-
-        break;
-      }
-      case 'rules': {
-        initRulesPage();
-
-        break;
-      }
-      case 'profile': {
-        const user = getCurrentUser();
-        if (user) {
-          const profileName = document.querySelector('#profileName');
-          const profileEmail = document.querySelector('#profileEmail');
-          const profilePhone = document.querySelector('#profilePhone');
-          if (profileName) profileName.value = user.name;
-          if (profileEmail) profileEmail.value = user.email;
-          if (profilePhone) profilePhone.value = user.phone || '';
-        }
-
-        break;
-      }
-      case 'history': {
-        renderHistory();
-
-        break;
-      }
-      default: {
-        if (pageId === 'seatSelection' && sessionId) {
-          initSeatSelection(sessionId);
-        } else if (pageId === 'checkout') {
-          initCheckout();
-        }
-      }
+  } else if (pageId === 'contact') {
+    initContactPage();
+  } else if (pageId === 'rules') {
+    initRulesPage();
+  } else if (pageId === 'profile') {
+    const user = getCurrentUser();
+    if (user) {
+      const profileName = document.querySelector('#profileName');
+      const profileEmail = document.querySelector('#profileEmail');
+      const profilePhone = document.querySelector('#profilePhone');
+      if (profileName) profileName.value = user.name;
+      if (profileEmail) profileEmail.value = user.email;
+      if (profilePhone) profilePhone.value = user.phone || '';
     }
+  } else if (pageId === 'history') {
+    renderHistory();
+  } else if (pageId === 'seatSelection' && sessionId) {
+    initSeatSelection(sessionId);
+  } else if (pageId === 'checkout') {
+    initCheckout();
+  }
 };
 
 const renderHistory = () => {
@@ -149,7 +132,7 @@ const renderHistory = () => {
   for (const button of cancelButtons) {
     button.addEventListener('click', (event) => {
       event.stopPropagation();
-      const bookingId = button.dataset.bookingId;
+      const bookingId = button.getAttribute('data-booking-id');
       if (confirm('Sigur dorești să anulezi această rezervare?')) {
         const result = cancelBooking(bookingId);
         alert(result.message);
@@ -266,54 +249,25 @@ const initNavigation = () => {
 
     newLink.addEventListener('click', (event) => {
       event.preventDefault();
-      const page = newLink.dataset.page;
-      switch (page) {
-        case 'home': {
-          showPage('home');
-
-          break;
-        }
-        case 'schedule': {
-          showPage('schedule');
-
-          break;
-        }
-        case 'movies': {
-          showPage('movies');
-
-          break;
-        }
-        case 'prices': {
-          showPage('prices');
-
-          break;
-        }
-        case 'contact': {
-          showPage('contact');
-
-          break;
-        }
-        case 'rules': {
-          showPage('rules');
-
-          break;
-        }
-        case 'profile': {
-          showPage('profile');
-
-          break;
-        }
-        case 'history': {
-          showPage('history');
-
-          break;
-        }
-        case 'login': {
-          showPage('login');
-
-          break;
-        }
-        // No default
+      const page = newLink.getAttribute('data-page');
+      if (page === 'home') {
+        showPage('home');
+      } else if (page === 'schedule') {
+        showPage('schedule');
+      } else if (page === 'movies') {
+        showPage('movies');
+      } else if (page === 'prices') {
+        showPage('prices');
+      } else if (page === 'contact') {
+        showPage('contact');
+      } else if (page === 'rules') {
+        showPage('rules');
+      } else if (page === 'profile') {
+        showPage('profile');
+      } else if (page === 'history') {
+        showPage('history');
+      } else if (page === 'login') {
+        showPage('login');
       }
     });
   }
@@ -379,16 +333,16 @@ const updateNavbarAuth = () => {
 
     const profileLink = document.createElement('a');
     profileLink.href = '#';
-    profileLink.dataset.page = 'profile';
-    profileLink.dataset.i18n = 'nav.profile';
+    profileLink.setAttribute('data-page', 'profile');
+    profileLink.setAttribute('data-i18n', 'nav.profile');
     profileLink.textContent = user.name.split(' ')[0] || 'Profil';
     profileLink.classList.add('auth-link');
 
     const historyLink = document.createElement('a');
     historyLink.href = '#';
-    historyLink.dataset.page = 'history';
-    historyLink.dataset.i18n = 'nav.history';
-    historyLink.textContent = '📋';
+    historyLink.setAttribute('data-page', 'history');
+    historyLink.setAttribute('data-i18n', 'nav.history');
+    historyLink.textContent = 'Istoric';
     historyLink.classList.add('auth-link');
 
     if (languageSwitcher) {
@@ -398,15 +352,15 @@ const updateNavbarAuth = () => {
       themeToggle.before(historyLink);
       themeToggle.before(profileLink);
     } else {
-      navLinks.append(profileLink);
-      navLinks.append(historyLink);
+      navLinks.appendChild(profileLink);
+      navLinks.appendChild(historyLink);
     }
   } else {
     const loginLink = document.createElement('a');
     loginLink.href = '#';
-    loginLink.dataset.page = 'login';
-    loginLink.dataset.i18n = 'nav.login';
-    loginLink.textContent = '🔑';
+    loginLink.setAttribute('data-page', 'login');
+    loginLink.setAttribute('data-i18n', 'nav.login');
+    loginLink.textContent = 'Autentificare';
     loginLink.classList.add('auth-link');
 
     if (languageSwitcher) {
@@ -414,7 +368,7 @@ const updateNavbarAuth = () => {
     } else if (themeToggle) {
       themeToggle.before(loginLink);
     } else {
-      navLinks.append(loginLink);
+      navLinks.appendChild(loginLink);
     }
   }
 
@@ -425,8 +379,8 @@ const updateNavbarAuth = () => {
 const initMovieCardListeners = () => {
   document.addEventListener('click', (event) => {
     const card = event.target.closest('.movie-card, .coming-card, .similar-movie-card');
-    if (card && Object.hasOwn(card.dataset, 'movieId')) {
-      const movieId = Number.parseInt(card.dataset.movieId, 10);
+    if (card && card.hasAttribute('data-movie-id')) {
+      const movieId = Number.parseInt(card.getAttribute('data-movie-id'), 10);
       if (movieId) {
         showPage('movieDetails', movieId);
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -484,33 +438,20 @@ window.addEventListener('navigateToMovie', window._navigateToMovieHandler);
 window.addEventListener('navigateToHome', window._navigateToHomeHandler);
 
 window.addEventListener('languageChanged', () => {
-  switch (currentPage) {
-    case 'home': {
-      refreshCarousel();
-      refreshMoviesGrid();
-      refreshComingSoon();
-
-      break;
-    }
-    case 'schedule': {
-      refreshSchedule();
-
-      break;
-    }
-    case 'movies': {
-      refreshMoviesPage();
-
-      break;
-    }
-    default: {
-      if (currentPage === 'movieDetails' && currentMovieId) {
-        refreshMovieDetails();
-      } else if (currentPage === 'seatSelection' && currentSessionId) {
-        refreshSeatSelection();
-      } else if (currentPage === 'history') {
-        renderHistory();
-      }
-    }
+  if (currentPage === 'home') {
+    refreshCarousel();
+    refreshMoviesGrid();
+    refreshComingSoon();
+  } else if (currentPage === 'schedule') {
+    refreshSchedule();
+  } else if (currentPage === 'movies') {
+    refreshMoviesPage();
+  } else if (currentPage === 'movieDetails' && currentMovieId) {
+    refreshMovieDetails();
+  } else if (currentPage === 'seatSelection' && currentSessionId) {
+    refreshSeatSelection();
+  } else if (currentPage === 'history') {
+    renderHistory();
   }
   updateUILanguage();
   initAuthForms();

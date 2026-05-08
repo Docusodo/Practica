@@ -103,63 +103,63 @@ const updateSidebar = () => {
       <i class="fas fa-arrow-right"></i> <span data-i18n="seat.continue">Continuă la plată</span>
     </button>
   `;
-
-  const continueButton = document.querySelector('#continueToCheckoutBtn');
-  if (continueButton) {
-    const newContinueButton = continueButton.cloneNode(true);
-    continueButton.parentNode.replaceChild(newContinueButton, continueButton);
-
-    newContinueButton.addEventListener('click', () => {
-      if (selectedSeats.length > 0) {
-        const bookingData = {
-          sessionId: currentSession.id,
-          movieId: currentMovie.id,
-          movieTitle: getMovieTitle(currentMovie),
-          moviePoster: currentMovie.poster,
-          date: currentSession.date,
-          time: currentSession.time,
-          hall: currentHall.name,
-          format: currentSession.format,
-          language: currentSession.language,
-          seats: selectedSeats.map((s) => ({
-            id: s.id,
-            row: s.row,
-            number: s.seat,
-            price: s.price,
-          })),
-          totalPrice: total,
-        };
-        localStorage.setItem('cineverse_temp_booking', JSON.stringify(bookingData));
-        window.dispatchEvent(new CustomEvent('navigateToCheckout'));
-      }
-    });
-  }
 };
 
 const initSeatEvents = () => {
-  const seats = document.querySelectorAll('.seat:not(.occupied)');
-  for (const seat of seats) {
-    seat.addEventListener('click', () => {
-      const row = Number.parseInt(seat.dataset.row, 10);
-      const seatNumber = Number.parseInt(seat.dataset.seat, 10);
-      const seatId = seat.dataset.id;
-      const isVip = currentHall.vipRows.includes(row);
-      const price = isVip ? currentSession.basePrice + 50 : currentSession.basePrice;
+  const seatMap = document.querySelector('#seatMap');
+  if (!seatMap) return;
 
-      const existingIndex = selectedSeats.findIndex((s) => s.id === seatId);
-      if (existingIndex === -1) {
-        selectedSeats.push({ id: seatId, row, seat: seatNumber, price });
-        seat.classList.remove(isVip ? 'vip' : 'standard');
-        seat.classList.add('selected');
-      } else {
-        selectedSeats.splice(existingIndex, 1);
-        seat.classList.remove('selected');
-        seat.classList.add(isVip ? 'vip' : 'standard');
-      }
+  seatMap.addEventListener('click', (event) => {
+    const seat = event.target.closest('.seat:not(.occupied)');
+    if (!seat) return;
 
-      updateSidebar();
-    });
-  }
+    const row = Number.parseInt(seat.getAttribute('data-row'), 10);
+    const seatNumber = Number.parseInt(seat.getAttribute('data-seat'), 10);
+    const seatId = seat.getAttribute('data-id');
+    const isVip = currentHall.vipRows.includes(row);
+    const price = isVip ? currentSession.basePrice + 50 : currentSession.basePrice;
+
+    const existingIndex = selectedSeats.findIndex((s) => s.id === seatId);
+    if (existingIndex !== -1) {
+      selectedSeats.splice(existingIndex, 1);
+      seat.classList.remove('selected');
+      seat.classList.add(isVip ? 'vip' : 'standard');
+    } else {
+      selectedSeats.push({ id: seatId, row, seat: seatNumber, price });
+      seat.classList.remove(isVip ? 'vip' : 'standard');
+      seat.classList.add('selected');
+    }
+
+    updateSidebar();
+  });
+};
+
+const initContinueEvent = () => {
+  const seatContainer = document.querySelector('.seat-selection-container');
+  if (!seatContainer) return;
+
+  seatContainer.addEventListener('click', (event) => {
+    const continueButton = event.target.closest('#continueToCheckoutBtn');
+    if (!continueButton || continueButton.disabled) return;
+
+    if (selectedSeats.length > 0) {
+      const bookingData = {
+        sessionId: currentSession.id,
+        movieId: currentMovie.id,
+        movieTitle: getMovieTitle(currentMovie),
+        moviePoster: currentMovie.poster,
+        date: currentSession.date,
+        time: currentSession.time,
+        hall: currentHall.name,
+        format: currentSession.format,
+        language: currentSession.language,
+        seats: selectedSeats.map((s) => ({ id: s.id, row: s.row, number: s.seat, price: s.price })),
+        totalPrice: calculateTotal(),
+      };
+      localStorage.setItem('cineverse_temp_booking', JSON.stringify(bookingData));
+      window.dispatchEvent(new CustomEvent('navigateToCheckout'));
+    }
+  });
 };
 
 export const initSeatSelection = (sessionId) => {
@@ -179,15 +179,25 @@ export const initSeatSelection = (sessionId) => {
 
   const container = document.querySelector('.seat-map-section');
   if (container) {
-    renderSeatGrid(container);
+    if (!document.querySelector('#seatMap')) {
+      const seatMapDiv = document.createElement('div');
+      seatMapDiv.id = 'seatMap';
+      container.appendChild(seatMapDiv);
+    }
+    renderSeatGrid(document.querySelector('#seatMap'));
     initSeatEvents();
+    initContinueEvent();
   }
 
   updateSidebar();
 };
 
 export const refreshSeatSelection = () => {
-  if (currentSession) {
-    initSeatSelection(currentSession.id);
+  if (currentSession && currentMovie && currentHall) {
+    const seatMap = document.querySelector('#seatMap');
+    if (seatMap) {
+      renderSeatGrid(seatMap);
+    }
+    updateSidebar();
   }
 };

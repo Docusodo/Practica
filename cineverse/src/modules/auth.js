@@ -1,4 +1,3 @@
-// Useri stocați în localStorage
 const STORAGE_USERS = 'cineverse_users';
 const STORAGE_CURRENT_USER = 'cineverse_current_user';
 const STORAGE_BOOKINGS = 'cineverse_bookings';
@@ -27,6 +26,7 @@ const saveUsers = (users) => {
   localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
 };
 
+// Obține userul curent
 export const getCurrentUser = () => {
   return JSON.parse(localStorage.getItem(STORAGE_CURRENT_USER));
 };
@@ -45,6 +45,7 @@ export const isAuthenticated = () => {
   return getCurrentUser() !== null;
 };
 
+// Înregistrare user nou
 export const register = (name, email, password, confirmPassword) => {
   if (!name || !email || !password) {
     return { success: false, message: 'Toate câmpurile sunt obligatorii.' };
@@ -70,8 +71,8 @@ export const register = (name, email, password, confirmPassword) => {
 
   const newUser = {
     id: Date.now().toString(),
-    name,
-    email,
+    name: name.trim(),
+    email: email.trim(),
     password: btoa(password),
     phone: '',
   };
@@ -110,16 +111,43 @@ export const updateProfile = (name, email, phone, newPassword) => {
     return { success: false, message: 'Nu ești autentificat.' };
   }
 
+  if (!name || name.trim() === '') {
+    return { success: false, message: 'Numele nu poate fi gol.' };
+  }
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!email || !emailRegex.test(email)) {
+    return { success: false, message: 'Email invalid.' };
+  }
+
   const users = getUsers();
+  const emailExists = users.some((u) => u.email === email && u.id !== currentUser.id);
+  if (emailExists) {
+    return { success: false, message: 'Acest email este deja folosit de un alt cont.' };
+  }
+
+  if (phone && phone.trim() !== '') {
+    const phoneRegex = /^[+0-9\s\-()]{8,20}$/;
+    if (!phoneRegex.test(phone)) {
+      return { success: false, message: 'Numărul de telefon nu este valid.' };
+    }
+  }
+
+  if (newPassword && newPassword.length > 0) {
+    if (newPassword.length < 6) {
+      return { success: false, message: 'Parola nouă trebuie să aibă cel puțin 6 caractere.' };
+    }
+  }
+
   const userIndex = users.findIndex((u) => u.id === currentUser.id);
 
   if (userIndex === -1) {
     return { success: false, message: 'Utilizator negăsit.' };
   }
 
-  users[userIndex].name = name;
-  users[userIndex].email = email;
-  users[userIndex].phone = phone;
+  users[userIndex].name = name.trim();
+  users[userIndex].email = email.trim();
+  users[userIndex].phone = phone?.trim() || '';
 
   if (newPassword && newPassword.length >= 6) {
     users[userIndex].password = btoa(newPassword);
